@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookWise | Top 50</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body class="antialiased">
+    <div class="orb-glow orb-1"></div>
+    <div class="orb-glow orb-2"></div>
+    <canvas id="particleCanvas"></canvas>
+
+    <nav class="relative z-50 bg-gray-950/40 backdrop-blur-xl border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+            <h1 class="text-2xl font-extrabold tracking-tighter text-gradient">BOOKWISE</h1>
+            <div class="flex gap-6 md:gap-10 text-[10px] md:text-xs font-bold tracking-widest uppercase text-slate-400">
+                <a href="/" class="text-emerald-400">Home</a>
+                <a href="/recommend" class="hover:text-emerald-400 transition-colors">Recommend</a>
+                <a href="/contact" class="hover:text-emerald-400 transition-colors">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="relative z-10 max-w-7xl mx-auto px-6 py-12 md:py-20">
+        <header class="text-center mb-16 md:mb-24 reveal">
+            <h2 class="text-5xl md:text-8xl font-extrabold tracking-tighter text-white mb-6">Top <span class="text-emerald-500">50</span></h2>
+        </header>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12">
+            {% for i in range(book_name|length) %}
+            <div class="glass-card p-6 group cursor-pointer reveal js-tilt" style="animation-delay: {{ (i % 8) * 0.1 }}s">
+                <div class="relative aspect-[2/3] overflow-hidden rounded-xl mb-6 shadow-2xl">
+                    <img src="{{ image[i] }}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" onerror="this.src='https://via.placeholder.com/300x450'">
+                </div>
+                <h3 class="text-lg font-bold text-white line-clamp-2 group-hover:text-emerald-400 transition-colors">{{ book_name[i] }}</h3>
+                <p class="text-slate-500 text-sm mt-1 italic">{{ author[i] }}</p>
+                <div class="mt-6 pt-4 border-t border-white/5 flex justify-between items-center">
+                    <span class="text-emerald-400 font-bold">⭐ {{ rating[i] }}</span>
+                    <span class="text-[10px] text-slate-500 uppercase font-bold tracking-widest">{{ votes[i] }} Votes</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <script>
+        // Particle Engine
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = (Math.random() - 0.5) * 1.5;
+                this.speedY = (Math.random() - 0.5) * 1.5;
+            }
+            update() {
+                this.x += this.speedX; this.y += this.speedY;
+                if (this.x > canvas.width || this.x < 0) this.speedX *= -1;
+                if (this.y > canvas.height || this.y < 0) this.speedY *= -1;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.4)';
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+        function init() { for (let i = 0; i < 80; i++) particles.push(new Particle()); }
+        function animate() {
+            ctx.fillStyle = 'rgba(3, 7, 18, 0.2)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        init(); animate();
+
+        // 3D Tilt (Desktop Only)
+        if (window.innerWidth > 768) {
+            document.querySelectorAll('.js-tilt').forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+                    card.style.setProperty('--mouse-x', `${x}px`); card.style.setProperty('--mouse-y', `${y}px`);
+                    const rx = ((y - rect.height/2) / (rect.height/2)) * -10;
+                    const ry = ((x - rect.width/2) / (rect.width/2)) * 10;
+                    card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-10px)`;
+                });
+                card.addEventListener('mouseleave', () => card.style.transform = '');
+            });
+        }
+    </script>
+</body>
+</html>

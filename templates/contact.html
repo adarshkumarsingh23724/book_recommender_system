@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact | BookWise</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body class="antialiased">
+
+    <div class="orb-glow orb-1"></div>
+    <div class="orb-glow orb-2"></div>
+    <canvas id="particleCanvas"></canvas>
+
+    <nav class="relative z-50 bg-gray-950/40 backdrop-blur-xl border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+            <h1 class="text-2xl font-extrabold tracking-tighter text-gradient">BOOKWISE</h1>
+            <div class="hidden md:flex gap-10 text-xs font-bold tracking-widest uppercase text-slate-400">
+                <a href="/" class="nav-link transition-all duration-300">Home</a>
+                <a href="/recommend" class="nav-link transition-all duration-300">Recommend</a>
+                <a href="/contact" class="nav-link text-emerald-400">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="relative z-10 max-w-7xl mx-auto px-6 py-20">
+        <header class="text-center mb-16 reveal">
+            <h2 class="text-5xl md:text-7xl font-extrabold tracking-tighter text-white mb-6">
+                Get in <span class="text-emerald-500">Touch</span>
+            </h2>
+            <p class="text-slate-400 text-lg max-w-xl mx-auto">Have a suggestion or found a bug? We'd love to hear from you.</p>
+        </header>
+
+        <div class="max-w-2xl mx-auto reveal" style="animation-delay: 0.3s">
+            <div class="glass-card p-8 md:p-12 shadow-2xl">
+                <form action="#" method="POST" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold uppercase tracking-widest text-slate-500">Full Name</label>
+                            <input type="text" placeholder="John Doe" class="w-full bg-gray-950/50 border border-white/10 rounded-xl py-4 px-6 text-white focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold uppercase tracking-widest text-slate-500">Email Address</label>
+                            <input type="email" placeholder="john@example.com" class="w-full bg-gray-950/50 border border-white/10 rounded-xl py-4 px-6 text-white focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all">
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold uppercase tracking-widest text-slate-500">Your Message</label>
+                        <textarea rows="5" placeholder="Type your message here..." class="w-full bg-gray-950/50 border border-white/10 rounded-xl py-4 px-6 text-white focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-5 bg-emerald-500 hover:bg-emerald-400 text-gray-900 font-extrabold rounded-xl transition-all shadow-lg shadow-emerald-500/20 active:scale-[0.98] uppercase tracking-widest text-sm">
+                        Send Message
+                    </button>
+                </form>
+            </div>
+            
+            <div class="mt-12 flex justify-center gap-8 text-slate-500 text-sm font-medium">
+                <span class="hover:text-emerald-400 cursor-pointer transition-colors">Twitter</span>
+                <span class="hover:text-emerald-400 cursor-pointer transition-colors">GitHub</span>
+                <span class="hover:text-emerald-400 cursor-pointer transition-colors">Discord</span>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouse = { x: null, y: null };
+
+        window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
+        window.addEventListener('resize', () => { resize(); init(); });
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2.5 + 1;
+                this.speedX = (Math.random() - 0.5) * 1.5;
+                this.speedY = (Math.random() - 0.5) * 1.5;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+            update() {
+                this.x += this.speedX; this.y += this.speedY;
+                if (this.x > canvas.width) this.x = 0; else if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0; else if (this.y < 0) this.y = canvas.height;
+            }
+            draw() {
+                ctx.fillStyle = `rgba(16, 185, 129, ${this.opacity})`;
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+
+        function init() {
+            particles = [];
+            for (let i = 0; i < 80; i++) { particles.push(new Particle()); }
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(3, 7, 18, 0.2)'; 
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+
+        function initInteractions() {
+            // Magnetic Nav
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('mousemove', (e) => {
+                    const rect = link.getBoundingClientRect();
+                    const x = (e.clientX - rect.left - rect.width / 2) * 0.4;
+                    const y = (e.clientY - rect.top - rect.height / 2) * 0.4;
+                    link.style.transform = `translate(${x}px, ${y}px)`;
+                });
+                link.addEventListener('mouseleave', () => link.style.transform = `translate(0, 0)`);
+            });
+        }
+
+        resize(); init(); animate(); initInteractions();
+    </script>
+</body>
+</html>
